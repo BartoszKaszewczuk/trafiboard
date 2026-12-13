@@ -21,7 +21,7 @@ export default function RootLayout({children}: Readonly<{ children: React.ReactN
     const bgUrl = "/bg.jpg"
 
     return (
-        <html lang="en" suppressHydrationWarning>
+        <html lang="en">
         {/*<body className={inter.className}>*/}
         <body className="light content-center text-foreground bg-background sm:bg-top lg:bg-cover bg-fixed"
               style={{backgroundImage: `url(${bgUrl})`}}>
