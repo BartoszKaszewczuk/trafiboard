@@ -1,12 +1,15 @@
-import React, {use} from "react";
+import React, {Suspense} from "react";
 import {Link} from "@heroui/react";
 import {TrafiServiceListGroupedFiltered} from "@/app/outgoing/traefik/components/TrafiServiceListGroupedFiltered";
 import {RouteAggregator} from "@/app/outgoing/RouteAggregator";
 
 
-export default function Home() {
-    const servicesPresentable = RouteAggregator.fetchPresentableTrafiServicesType();
+async function ServiceList() {
+    const servicesPresentable = await RouteAggregator.fetchPresentableTrafiServicesType();
+    return <TrafiServiceListGroupedFiltered trafiServicesMap={servicesPresentable}></TrafiServiceListGroupedFiltered>
+}
 
+export default function Home() {
     return (
         <main
             className="container min-h-screen m-auto flex-col items-center justify-between pt-10 sm:p-24 px-5 lg:px-20 sm:px-10"
@@ -17,7 +20,9 @@ export default function Home() {
             >
                 {process.env.TB_PAGE_TITLE}
             </Link>
-            <TrafiServiceListGroupedFiltered trafiServicesMap={servicesPresentable}></TrafiServiceListGroupedFiltered>
+            <Suspense fallback={<p className="text-white/60 mb-5">Loading services...</p>}>
+                <ServiceList/>
+            </Suspense>
             <footer>
                 <Link
                     className="float-right text-sm inline-block rounded-full bg-gray-500/10 py-2 px-6 mb-5 text-white/40 backdrop-blur-sm border-1 border-white/10"
