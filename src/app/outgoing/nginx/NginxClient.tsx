@@ -181,14 +181,13 @@ export namespace NginxClient {
     }
 
     async function filterOnlineHosts(hosts: TraefikHost[]): Promise<TraefikHost[]> {
-        const onlineHosts: TraefikHost[] = []
-        for (const host of hosts) {
-            if (await isApiReachable(host)) {
+        const reachable = await Promise.all(hosts.map(isApiReachable))
+        return hosts.filter((host, i) => {
+            if (reachable[i]) {
                 logger.trace(`Host ${host.url} is reachable and identified as NGINX`)
-                onlineHosts.push(host)
             }
-        }
-        return onlineHosts
+            return reachable[i]
+        })
     }
 
     function getRouteFromHost(rule: string, port: string): string {

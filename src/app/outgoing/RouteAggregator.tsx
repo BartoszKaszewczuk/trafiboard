@@ -3,22 +3,16 @@ import {TraefikClient} from "@/app/outgoing/traefik/TraefikClient";
 import {DEMO_MODE, TRAEFIK_HOSTS} from "@/app/outgoing/traefik/config";
 import {NginxClient} from "@/app/outgoing/nginx/NginxClient";
 import {TrafiHost, TrafiServicePresentableType} from "TrafiTypes";
-import {use} from "react";
 import {applyDemoDomainOverride} from "@/app/utils";
 
 
 export namespace RouteAggregator {
-    function fetchTrafiServicesFromHosts(): Map<TrafiHost, TrafiService[]> {
-        return use(TraefikClient.getTrafiServicesFromHosts(TRAEFIK_HOSTS));
-    }
-
-    function fetchTrafiServicesFromNginxHosts(): Map<TrafiHost, TrafiService[]> {
-        return use(NginxClient.getTrafiServicesFromHosts(TRAEFIK_HOSTS));
-    }
-
-    export function fetchPresentableTrafiServicesType(): Map<TrafiHost, TrafiServicePresentableType[]> {
-        const hostsTraefik: Map<TrafiHost, TrafiService[]> = fetchTrafiServicesFromHosts()
-        const hostsNginx: Map<TrafiHost, TrafiService[]> = fetchTrafiServicesFromNginxHosts()
+    export async function fetchPresentableTrafiServicesType(): Promise<Map<TrafiHost, TrafiServicePresentableType[]>> {
+        // Traefik and NGINX probes run concurrently; total wait is bounded by the slowest host, not their sum.
+        const [hostsTraefik, hostsNginx] = await Promise.all([
+            TraefikClient.getTrafiServicesFromHosts(TRAEFIK_HOSTS),
+            NginxClient.getTrafiServicesFromHosts(TRAEFIK_HOSTS),
+        ])
         const hosts = new Map([...hostsTraefik, ...hostsNginx]);
 
         const mapOfPresentableServices = new Map<TrafiHost, TrafiServicePresentableType[]>()
